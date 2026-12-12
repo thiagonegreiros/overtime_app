@@ -257,21 +257,20 @@ Para desenvolvimento ativo, recomenda-se usar `npm run dev:full` que inicia auto
 
 ### Produção (VPS com Docker)
 
-O `docker-compose.yml` sobe três containers: API, frontend e Caddy. Só o Caddy
-fica exposto (portas 80/443). Ele emite o certificado HTTPS e pede usuário e
-senha, porque o app não tem login próprio.
+O `docker-compose.yml` sobe a API e o frontend sem publicar portas. O Traefik que
+já roda na VPS recebe o tráfego, emite o certificado HTTPS (resolver `letsencrypt`)
+e pede usuário e senha, porque o app não tem login próprio.
 
-Na VPS, com Docker instalado e o domínio apontando para o IP dela:
+Na VPS, com Docker e Traefik no ar:
 
 ```bash
-git clone https://github.com/thiagonegreiros/overtime_app
-cd overtime_app
-cp .env.example .env
-docker run --rm -it caddy:2-alpine caddy hash-password   # gera o AUTH_HASH
-nano .env                                                # DOMAIN, AUTH_USER, AUTH_HASH
-docker compose up -d --build
+git clone https://github.com/thiagonegreiros/overtime_app /docker/overtime_app
+cd /docker/overtime_app
+cp .env.example .env && nano .env   # ajuste o DOMAIN
+./scripts/set-password.sh           # define usuário/senha e sobe o app
 ```
 
+- Trocar a senha: `./scripts/set-password.sh`
 - Atualizar: `git pull && docker compose up -d --build`
 - Logs: `docker compose logs -f`
 - Backup do banco: `docker compose cp api:/data/overtime.db ./backup.db`
