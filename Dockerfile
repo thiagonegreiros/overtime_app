@@ -22,7 +22,7 @@ CMD ["sh", "-c", "bun run lib/db/init.ts && exec bun run server/index.ts"]
 FROM node:24-slim AS web-build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-# Vazio = o navegador chama /api no mesmo domínio e o Caddy encaminha para a API.
+# Vazio = o navegador chama /api no mesmo domínio e o Traefik encaminha para a API.
 ENV NEXT_PUBLIC_API_URL=""
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

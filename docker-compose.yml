@@ -1,3 +1,4 @@
+# HTTPS e roteamento ficam com o Traefik que já roda na VPS; nenhuma porta é publicada aqui.
 services:
   api:
     build:
@@ -15,31 +16,30 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 10s
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.overtime-api.rule: Host(`${DOMAIN}`) && PathPrefix(`/api`)
+      traefik.http.routers.overtime-api.entrypoints: websecure
+      traefik.http.routers.overtime-api.tls.certresolver: letsencrypt
+      traefik.http.routers.overtime-api.middlewares: overtime-auth
+      traefik.http.services.overtime-api.loadbalancer.server.port: "3001"
+      # O app não tem login próprio; sem isto qualquer um lê e apaga os registros.
+      # Definido aqui e também usado pelo serviço web.
+      traefik.http.middlewares.overtime-auth.basicauth.users: ${AUTH_USER:?defina AUTH_USER no .env}:${AUTH_HASH:?defina AUTH_HASH no .env}
 
   web:
     build:
       context: .
       target: web
     restart: unless-stopped
-
-  # Único serviço exposto: HTTPS automático + usuário/senha na frente de tudo.
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on: [api, web]
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
-      AUTH_USER: ${AUTH_USER:?defina AUTH_USER no .env}
-      AUTH_HASH: ${AUTH_HASH:?defina AUTH_HASH no .env}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
+    depends_on: [api]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.overtime-web.rule: Host(`${DOMAIN}`)
+      traefik.http.routers.overtime-web.entrypoints: websecure
+      traefik.http.routers.overtime-web.tls.certresolver: letsencrypt
+      traefik.http.routers.overtime-web.middlewares: overtime-auth
+      traefik.http.services.overtime-web.loadbalancer.server.port: "3000"
 
 volumes:
   overtime-data:
-  caddy-data:
-  caddy-config:
