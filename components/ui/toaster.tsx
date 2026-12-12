@@ -12,7 +12,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-function ToastIcon({ variant }: { variant?: 'default' | 'destructive' | 'warning' }) {
+function ToastIcon({ variant }: { variant?: 'default' | 'destructive' | 'warning' | null }) {
   const config = {
     default: {
       icon: CheckCircle2,

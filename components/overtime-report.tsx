@@ -74,7 +74,7 @@ export function OvertimeReport({ projectId, projectName }: OvertimeReportProps) 
 
   const handleStartChange = (value: string) => {
     if (!value) return;
-    let nextStart = value;
+    const nextStart = value;
     let nextEnd = endMonth;
     if (monthIndex(nextStart) > monthIndex(nextEnd)) {
       nextEnd = nextStart;
@@ -92,7 +92,7 @@ export function OvertimeReport({ projectId, projectName }: OvertimeReportProps) 
 
   const handleEndChange = (value: string) => {
     if (!value) return;
-    let nextEnd = value;
+    const nextEnd = value;
     let nextStart = startMonth;
     if (monthIndex(nextEnd) < monthIndex(nextStart)) {
       nextStart = nextEnd;

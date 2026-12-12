@@ -1,0 +1,14 @@
+.git
+.next
+node_modules
+.env*
+*.db
+*.db-shm
+*.db-wal
+*.db.bak
+.abacusai
+docs
+tests
+e2e
+test-results
+playwright-report
