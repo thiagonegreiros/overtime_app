@@ -130,7 +130,7 @@ export function OvertimeList({
                       </span>
                     </TableCell>
                     <TableCell className="font-medium">
-                      {formatHours(entry.hours)}
+                      {entry.hours === null ? "-" : formatHours(entry.hours)}
                     </TableCell>
                     <TableCell>{formatTime(entry.startTime)}</TableCell>
                     <TableCell>{formatTime(entry.endTime)}</TableCell>

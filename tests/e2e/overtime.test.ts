@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
-import type { Elysia } from 'elysia';
 
 describe('Overtime API E2E Tests', () => {
-  let app: Elysia;
+  let app: { stop: () => unknown };
   let baseURL: string;
 
   beforeAll(async () => {
