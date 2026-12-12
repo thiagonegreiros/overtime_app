@@ -1,0 +1,16 @@
+{$DOMAIN} {
+	encode gzip
+
+	# O app não tem login próprio; sem isto qualquer um lê e apaga os registros.
+	basic_auth {
+		{$AUTH_USER} {$AUTH_HASH}
+	}
+
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

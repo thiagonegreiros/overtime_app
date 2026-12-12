@@ -1,7 +1,7 @@
 import { OvertimeEntry, Project } from './db/schema';
 import { OvertimeEntryInput } from './validations';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 export interface ApiResponse {
   entries: OvertimeEntry[];

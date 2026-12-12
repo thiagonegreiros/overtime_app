@@ -255,9 +255,27 @@ Para desenvolvimento ativo, recomenda-se usar `npm run dev:full` que inicia auto
 1. Backend Elysia.js com hot reload
 2. Frontend Next.js com hot reload
 
-### Produção
+### Produção (VPS com Docker)
 
-Para produção, considere:
-1. Fazer build do frontend: `npm run build`
-2. Rodar API e frontend em processos separados ou usar proxy reverso (nginx, etc)
-3. Configurar `NEXT_PUBLIC_API_URL` para apontar para URL de produção da API
+O `docker-compose.yml` sobe três containers: API, frontend e Caddy. Só o Caddy
+fica exposto (portas 80/443). Ele emite o certificado HTTPS e pede usuário e
+senha, porque o app não tem login próprio.
+
+Na VPS, com Docker instalado e o domínio apontando para o IP dela:
+
+```bash
+git clone https://github.com/thiagonegreiros/overtime_app
+cd overtime_app
+cp .env.example .env
+docker run --rm -it caddy:2-alpine caddy hash-password   # gera o AUTH_HASH
+nano .env                                                # DOMAIN, AUTH_USER, AUTH_HASH
+docker compose up -d --build
+```
+
+- Atualizar: `git pull && docker compose up -d --build`
+- Logs: `docker compose logs -f`
+- Backup do banco: `docker compose cp api:/data/overtime.db ./backup.db`
+
+O banco fica no volume `overtime-data`. **`docker compose down -v` apaga os dados**;
+`docker compose down` sem `-v` não apaga. As tabelas são criadas na primeira
+subida (`lib/db/init.ts`); mudanças de schema em banco existente são manuais.

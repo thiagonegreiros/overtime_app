@@ -1,0 +1,45 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: /data/overtime.db
+      FRONTEND_URL: https://${DOMAIN:?defina DOMAIN no .env}
+      TZ: America/Sao_Paulo
+    volumes:
+      - overtime-data:/data
+    healthcheck:
+      test: ["CMD", "bun", "-e", "const r = await fetch('http://127.0.0.1:3001/health'); process.exit(r.ok ? 0 : 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+
+  # Único serviço exposto: HTTPS automático + usuário/senha na frente de tudo.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api, web]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
+      AUTH_USER: ${AUTH_USER:?defina AUTH_USER no .env}
+      AUTH_HASH: ${AUTH_HASH:?defina AUTH_HASH no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  overtime-data:
+  caddy-data:
+  caddy-config:
